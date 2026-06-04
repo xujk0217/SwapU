@@ -10,6 +10,7 @@
     "lint": "corepack pnpm -r --if-present lint",
     "typecheck": "corepack pnpm -r --if-present typecheck",
     "test": "corepack pnpm -r --if-present test",
+    "test:e2e": "corepack pnpm test:e2e:api",
     "test:e2e:api": "corepack pnpm --filter @swapu/api test:e2e",
     "test:e2e:web": "corepack pnpm --filter @swapu/web test:e2e",
     "test:e2e:mobile": "corepack pnpm --filter @swapu/mobile test:e2e",

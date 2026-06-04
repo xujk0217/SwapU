@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { TransactionStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import { UsersService } from "../users/users.service";
 
 type Actor = { id: string };
@@ -13,7 +14,8 @@ const conflict = (code: string, message: string) => new ConflictException({ code
 export class ReviewsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly users: UsersService
+    private readonly users: UsersService,
+    private readonly notifications: NotificationsService
   ) {}
 
   async create(transactionId: string, body: CreateReviewBody, reviewer: Actor) {
@@ -28,6 +30,7 @@ export class ReviewsService {
     const existing = await this.prisma.review.findFirst({ where: { transactionId, reviewerId: reviewer.id } });
     if (existing) throw conflict("DUPLICATE_REVIEW", "Reviewer already reviewed this transaction");
     const review = await this.prisma.review.create({ data: { transactionId, reviewerId: reviewer.id, revieweeId, score, comment: body.comment?.trim() || null }, include: reviewInclude });
+    await this.notifications.notifyReviewReceived({ revieweeId, reviewerId: reviewer.id, reviewId: review.id, transactionId, score });
     return this.toReviewResponse(review);
   }
 

@@ -76,8 +76,10 @@ enum NotificationType {
   product_sold
   chat_message
   transaction_update
+  transaction_complete
   review_received
   report_update
+  price_drop
   system
 }
 

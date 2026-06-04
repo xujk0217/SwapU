@@ -55,3 +55,17 @@
 - Reservation creates the persisted `Transaction` in `reserved`; seller sell updates the selected reserved transaction to `sold` and product to `sold`; buyer completion updates transaction to `completed` and product to `completed`.
 - Reviews are tied to completed transactions only, derive the reviewee from the other party, block non-parties/self-review/duplicates, and rely on the existing `@@unique([transactionId, reviewerId])` shape.
 - Public user reviews return received reviews plus the existing reputation computation: average received score, review count, seller completed trade count, and completion rate over completed + cancelled seller transactions.
+
+## Task 9 notification foundation findings
+
+- In-app notifications now live under `apps/api/src/modules/notifications` with user-scoped pagination, unread counts, owner-only read marking, and Expo-ready device-token registration constrained to `ios`/`android`.
+- Notification producers are synchronous best-effort service calls from chat messages, product sell/transaction completion, review creation, admin report resolution, and product favorite price drops.
+- Push delivery remains dev-only: `FakePushService` uses `console.log` for registered device tokens and requires no FCM/APNs credentials.
+- Prisma `NotificationType` gained `transaction_complete` and `price_drop` values to cover the MVP notification type set while keeping legacy values for compatibility.
+
+## Task 9 reports/admin findings
+
+- Reports now cover user/product/message targets with Prisma enum reasons only (`scam`, `fake_product`, `inappropriate`, `spam`) and validate target existence before persistence.
+- Admin moderation lives under `/admin` using the existing `@Admin()` decorator and writes immutable `AdminAuditLog` rows for report resolution, user block toggles, product takedown/restore, and school-domain enable/disable.
+- Report auto-hide is intentionally disabled via `REPORT_AUTO_HIDE_ENABLED=false`; product moderation remains manual and does not hide after any report threshold.
+- Existing JWT guard blocked-user checks continue to stop product/favorite/transaction writes, while chat-specific auth keeps prior chat/message history readable and rejects new sends for blocked users.

@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { MessageStatus, MessageType } from "@prisma/client";
 import type { AuthUser } from "../../common/auth.types";
 import { PrismaService } from "../../prisma/prisma.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import { UploadService } from "../upload/upload.service";
 import { QUICK_REPLIES, type CreateChatBody, type MessagePageQuery, type SendMessageBody } from "./chat.dto";
 
@@ -11,7 +12,7 @@ const messageInclude = { sender: true };
 
 @Injectable()
 export class ChatService {
-  constructor(private readonly prisma: PrismaService, private readonly uploads: UploadService) {}
+  constructor(private readonly prisma: PrismaService, private readonly uploads: UploadService, private readonly notifications: NotificationsService) {}
 
   async createChat(body: CreateChatBody, actor: ChatActor) {
     if (actor.isBlocked) throw new ForbiddenException("Blocked users cannot start chats");
@@ -66,6 +67,8 @@ export class ChatService {
         include: messageInclude
       });
       await this.uploads.markUsedByKeys(imageKeys);
+      const recipientId = chat.buyerId === actor.id ? chat.sellerId : chat.buyerId;
+      await this.notifications.notifyChatMessage({ recipientId, chatId, messageId: message.id, senderId: actor.id, productId: chat.productId, preview: this.messageContent(type, body.content) });
       return this.toMessageResponse(message);
     } catch (error) {
       await this.uploads.cleanupKeys(imageKeys);

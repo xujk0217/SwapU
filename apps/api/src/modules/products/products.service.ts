@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { ProductCategory, ProductStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import { UploadService } from "../upload/upload.service";
 import { SearchProductsQuery, SearchService } from "../search/search.service";
 
@@ -32,7 +33,8 @@ export class ProductsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly uploads: UploadService,
-    private readonly searchService: SearchService
+    private readonly searchService: SearchService,
+    private readonly notifications: NotificationsService
   ) {}
 
   async create(body: CreateProductBody, actor?: Actor) {
@@ -81,6 +83,7 @@ export class ProductsService {
       data: { title: body.title, description: body.description, price: body.price, category: body.category, status: nextStatus },
       include: productInclude
     });
+    if (body.price !== undefined && Number(body.price) < Number(product.price)) await this.notifyFavoritersOfPriceDrop(product, Number(body.price));
     return this.toProductResponse(updated);
   }
 
@@ -126,6 +129,12 @@ export class ProductsService {
     const product = await this.prisma.product.findUnique({ where: { id: productId } });
     if (!product) throw new NotFoundException("Product not found");
     return product;
+  }
+
+  private async notifyFavoritersOfPriceDrop(product: { id: string; title: string; price: any; userId: string }, newPrice: number) {
+    if (!(this.prisma as any).favorite?.findMany) return;
+    const favorites = await this.prisma.favorite.findMany({ where: { productId: product.id }, select: { userId: true } });
+    await Promise.all(favorites.filter((favorite: any) => favorite.userId !== product.userId).map((favorite: any) => this.notifications.notifyPriceDrop({ userId: favorite.userId, productId: product.id, productTitle: product.title, oldPrice: Number(product.price), newPrice })));
   }
 
   private assertSeller(product: { userId: string }, actor: Actor): void {
