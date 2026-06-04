@@ -19,3 +19,10 @@
 - School-domain matching accepts exact and subdomain email domains while rejecting unsupported or inactive domains during both registration and verification.
 - Verification codes and refresh tokens are never stored in plaintext: codes use argon2id and refresh tokens use SHA-256 hashes; refresh reuse revokes all user refresh sessions.
 - OAuth is intentionally limited to injectable Google/Apple strategy placeholders and exposes no public login routes.
+
+## Task 4 upload service findings
+
+- Uploads now use multipart `POST /upload/image` only, with Multer memory storage plus Nest `ParseFilePipeBuilder` size and file type validation before extension and MIME checks in `UploadService`.
+- Local dev/test storage defaults to `/tmp/swapu-uploads` and returns `http://localhost:3001/uploads/{key}` URLs; production can opt into an R2 S3-compatible adapter via server-only `R2_*` env vars.
+- Prisma has an `Upload` table for orphan tracking; product/chat creation marks successful upload keys used and deletes unused local objects on failed create/limit validation.
+- `ProductImage` count enforcement rejects the 11th listing image, and image chat messages reject anything other than exactly one uploaded image.
