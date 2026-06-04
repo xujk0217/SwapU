@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Param, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, HttpCode, HttpStatus, Param, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { ParseFilePipeBuilder } from "@nestjs/common";
 import { MAX_IMAGE_SIZE_BYTES, UploadPurpose } from "./storage.adapter";
@@ -11,6 +11,7 @@ export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
   @Post("upload/image")
+  @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(FileInterceptor("file"))
   async uploadImage(
     @UploadedFile(
@@ -36,6 +37,7 @@ export class UploadController {
   }
 
   @Post("upload/cleanup-orphans")
+  @HttpCode(HttpStatus.OK)
   cleanupOrphans(@Body("ttlMs") ttlMs?: number) {
     return this.uploadService.cleanupOrphans(ttlMs);
   }

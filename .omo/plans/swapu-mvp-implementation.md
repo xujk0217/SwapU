@@ -423,7 +423,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(chat): add realtime messaging and access control` | Files: `apps/api/src/modules/chat/*`, tests
 
-- [ ] 8. Implement transaction completion and review foundation
+- [x] 8. Implement transaction completion and review foundation
 
   **What to do**: Build transaction APIs tied to product/chat: seller reserves product for a buyer, seller marks sold to selected buyer, buyer confirms completion, then buyer and seller can each create one review. Enforce listing transitions: `active -> reserved -> sold -> completed`, `active/reserved -> delisted`, `reserved -> active`; invalid transitions rejected. Compute seller rating from review average + completion data; expose simplified review UX contracts.
   **Must NOT do**: Do not add payment status, order totals, checkout, refund, escrow, or dispute fields. Do not let non-selected buyer complete or review.
@@ -462,7 +462,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(transactions): add completion and review foundation` | Files: `apps/api/src/modules/transactions/*`, `reviews/*`, tests
 
-- [ ] 9. Implement reports, minimum admin operations, and audit logs
+- [x] 9. Implement reports, minimum admin operations, and audit logs
 
   **What to do**: Build `ReportsModule` and `AdminModule`; support reports against users, products, and messages with types scam/fake_product/inappropriate/spam; implement admin UI/API contracts for report queue, resolve report, warn/block/unblock user, takedown/restore product, disable/enable school domain, and audit log query. Single `ADMIN` role only. Record audit logs for every moderation/domain action with actor, target, action, reason, timestamp.
   **Must NOT do**: Do not implement auto-hide after N reports. Add a documented disabled config value `REPORT_AUTO_HIDE_ENABLED=false` only. Do not add full analytics dashboards or multi-role RBAC.
@@ -501,7 +501,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(admin): add reports moderation and audit logs` | Files: `apps/api/src/modules/reports/*`, `admin/*`, tests
 
-- [ ] 10. Implement notification foundation and device-token readiness
+- [x] 10. Implement notification foundation and device-token readiness
 
   **What to do**: Build `NotificationsModule`; persist in-app notifications for new message, product sold/completed, favorite product price drop, review prompt, report resolution; implement read/unread APIs; implement device-token registration endpoints for Expo push readiness; create notification event producers from chat/transaction/review/report/product price update. Add dev-only fake push sender and document production push excluded from acceptance.
   **Must NOT do**: Do not require App Store/Play Store production push delivery. Do not add notification preferences UI; use API defaults only.
@@ -662,7 +662,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(mobile): build expo marketplace mvp` | Files: `apps/mobile/*`, mobile tests
 
-- [ ] 14. Configure deployment, environments, health checks, and release pipelines
+- [x] 14. Configure deployment, environments, health checks, and release pipelines
 
   **What to do**: Add production-ready config for Web on Vercel, API Dockerfile and Railway-class deployment docs/config, PostgreSQL/Redis env/migrations, R2 env, EAS build profiles, staging/production env docs, API health checks with DB/Redis, migration command, seed command, smoke tests, preview deploy checks, and secret handling docs. CI must run without cloud credentials; deployment jobs require documented secrets.
   **Must NOT do**: Do not commit real secrets. Do not require production push credentials for normal CI. Do not deploy to production or staging in this task; only create configs, docs, and local smoke checks.

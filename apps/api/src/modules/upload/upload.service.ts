@@ -29,6 +29,11 @@ export class UploadService {
     if (result.count !== keys.length) throw new BadRequestException("Every image key must reference an unused upload");
   }
 
+  async markUsedByUrl(url: string): Promise<void> {
+    const result = await this.prisma.upload.updateMany({ where: { url, isUsed: false }, data: { isUsed: true, usedAt: new Date() } });
+    if (result.count !== 1) throw new BadRequestException("Avatar URL must reference an unused upload");
+  }
+
   async deleteByKey(key: string): Promise<void> {
     const upload = await this.prisma.upload.findUnique({ where: { key } });
     if (!upload) throw new NotFoundException("Upload not found");
