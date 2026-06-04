@@ -1,0 +1,347 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductCategory {
+  textbooks
+  electronics
+  furniture
+  clothing
+  sports
+  tickets
+  dorm
+  other
+}
+
+enum ProductStatus {
+  active
+  reserved
+  sold
+  completed
+  delisted
+}
+
+enum ChatStatus {
+  active
+  closed
+}
+
+enum MessageType {
+  text
+  image
+  quick_reply
+  product_card
+  system
+}
+
+enum MessageStatus {
+  sent
+  read
+}
+
+enum TransactionStatus {
+  reserved
+  sold
+  completed
+}
+
+enum ReportTargetType {
+  user
+  product
+  message
+}
+
+enum ReportReason {
+  scam
+  fake_product
+  inappropriate
+  spam
+}
+
+enum ReportStatus {
+  pending
+  resolved
+  dismissed
+}
+
+enum NotificationType {
+  email_verification
+  product_reserved
+  product_sold
+  chat_message
+  transaction_update
+  review_received
+  report_update
+  system
+}
+
+enum DevicePlatform {
+  ios
+  android
+}
+
+model School {
+  id             String         @id @default(uuid()) @db.Uuid
+  name           String
+  coordinate_lat Float?
+  coordinate_lng Float?
+  createdAt      DateTime       @default(now())
+  domains        SchoolDomain[]
+  users          User[]
+  products       Product[]
+}
+
+model SchoolDomain {
+  id        String   @id @default(uuid()) @db.Uuid
+  schoolId  String   @db.Uuid
+  domain    String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+}
+
+model User {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  email                  String                  @unique
+  passwordHash           String
+  nickname               String
+  avatarUrl              String?
+  schoolId               String                  @db.Uuid
+  year                   Int?
+  department             String?
+  isVerified             Boolean                 @default(false)
+  isAdmin                Boolean                 @default(false)
+  isBlocked              Boolean                 @default(false)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  school                 School                  @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  emailVerificationCodes EmailVerificationCode[]
+  refreshTokens          RefreshToken[]
+  products               Product[]
+  favorites              Favorite[]              @relation("FavoriteOwner")
+  favoritedBy            Favorite[]              @relation("FavoriteSeller")
+  buyerChats             Chat[]                  @relation("ChatBuyer")
+  sellerChats            Chat[]                  @relation("ChatSeller")
+  sentMessages           Message[]
+  buyerTransactions      Transaction[]           @relation("TransactionBuyer")
+  sellerTransactions     Transaction[]           @relation("TransactionSeller")
+  reviewsGiven           Review[]                @relation("ReviewReviewer")
+  reviewsReceived        Review[]                @relation("ReviewReviewee")
+  reportsFiled           Report[]                @relation("ReportReporter")
+  reportsResolved        Report[]                @relation("ReportResolver")
+  notifications          Notification[]
+  deviceTokens           DeviceToken[]
+  adminAuditLogs         AdminAuditLog[]
+
+  @@index([schoolId])
+}
+
+model EmailVerificationCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  code      String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String
+  expiresAt DateTime
+  isRevoked Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Product {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @db.Uuid
+  title        String
+  description  String
+  price        Decimal         @db.Decimal(10, 2)
+  category     ProductCategory
+  status       ProductStatus   @default(active)
+  schoolId     String          @db.Uuid
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school       School          @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  images       ProductImage[]
+  favorites    Favorite[]
+  chats        Chat[]
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([schoolId, status, category])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  imageUrl  String
+  order     Int
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, order])
+  @@index([productId])
+}
+
+model Favorite {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  productId String?  @db.Uuid
+  sellerId  String?  @db.Uuid
+  createdAt DateTime @default(now())
+  user      User     @relation("FavoriteOwner", fields: [userId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  seller    User?    @relation("FavoriteSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@unique([userId, sellerId])
+  @@index([productId])
+  @@index([sellerId])
+}
+
+model Chat {
+  id        String     @id @default(uuid()) @db.Uuid
+  productId String     @db.Uuid
+  buyerId   String     @db.Uuid
+  sellerId  String     @db.Uuid
+  status    ChatStatus @default(active)
+  createdAt DateTime   @default(now())
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  buyer     User       @relation("ChatBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  seller    User       @relation("ChatSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@unique([productId, buyerId, sellerId])
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model Message {
+  id              String        @id @default(uuid()) @db.Uuid
+  chatId          String        @db.Uuid
+  senderId        String        @db.Uuid
+  type            MessageType
+  content         String        @db.Text
+  imageUrl        String?
+  productSnapshot Json?
+  status          MessageStatus @default(sent)
+  createdAt       DateTime      @default(now())
+  chat            Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender          User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+  @@index([senderId])
+}
+
+model Transaction {
+  id        String            @id @default(uuid()) @db.Uuid
+  productId String            @db.Uuid
+  buyerId   String            @db.Uuid
+  sellerId  String            @db.Uuid
+  status    TransactionStatus @default(reserved)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  product   Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  buyer     User              @relation("TransactionBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller    User              @relation("TransactionSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  reviews   Review[]
+
+  @@index([productId])
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model Review {
+  id            String      @id @default(uuid()) @db.Uuid
+  transactionId String      @db.Uuid
+  reviewerId    String      @db.Uuid
+  revieweeId    String      @db.Uuid
+  score         Int
+  comment       String?     @db.Text
+  createdAt     DateTime    @default(now())
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  reviewer      User        @relation("ReviewReviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee      User        @relation("ReviewReviewee", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@unique([transactionId, reviewerId])
+  @@index([revieweeId])
+}
+
+model Report {
+  id           String           @id @default(uuid()) @db.Uuid
+  reporterId   String           @db.Uuid
+  targetType   ReportTargetType
+  targetId     String           @db.Uuid
+  reason       ReportReason
+  description  String           @db.Text
+  status       ReportStatus     @default(pending)
+  resolvedById String?          @db.Uuid
+  resolvedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  reporter     User             @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy   User?            @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([reporterId])
+  @@index([targetType, targetId])
+  @@index([status])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model DeviceToken {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  adminId    String   @db.Uuid
+  action     String
+  targetType String
+  targetId   String
+  reason     String   @db.Text
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId])
+  @@index([targetType, targetId])
+}
