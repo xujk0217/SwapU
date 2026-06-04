@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "crypto";
 import { DevMailService } from "../../console/dev-mail.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { SchoolsService } from "../schools/schools.service";
+import { UsersService, type UpdateMeBody } from "../users/users.service";
 import { LoginDto, LogoutDto, RefreshDto, RegisterDto, VerifyEmailDto } from "./dto";
 
 const ACCESS_TOKEN_EXPIRES_IN = "15m";
@@ -17,6 +18,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly schools: SchoolsService,
+    private readonly users: UsersService,
     private readonly devMail: DevMailService
   ) {}
 
@@ -90,9 +92,11 @@ export class AuthService {
   }
 
   async me(userId: string) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user) throw new UnauthorizedException("User is unavailable");
-    return { user: this.safeUser(user) };
+    return this.users.getMe(userId);
+  }
+
+  async updateMe(userId: string, body: UpdateMeBody) {
+    return this.users.updateMe(userId, body);
   }
 
   private async issueVerificationCode(userId: string, email: string): Promise<string> {

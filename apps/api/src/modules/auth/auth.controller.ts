@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Post } from "@nestjs/common";
 import { Auth } from "../../common/decorators/auth.decorator";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
+import { Verified } from "../../common/decorators/verified.decorator";
 import type { AuthUser } from "../../common/auth.types";
+import type { UpdateMeBody } from "../users/users.service";
 import { AuthService } from "./auth.service";
 import { LoginDto, LogoutDto, RefreshDto, RegisterDto, VerifyEmailDto } from "./dto";
 
@@ -38,5 +40,12 @@ export class AuthController {
   @Get("me")
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);
+  }
+
+  @Auth()
+  @Verified()
+  @Patch("me")
+  updateMe(@CurrentUser() user: AuthUser, @Body() body: UpdateMeBody) {
+    return this.auth.updateMe(user.id, body);
   }
 }

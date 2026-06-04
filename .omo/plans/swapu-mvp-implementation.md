@@ -186,7 +186,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `chore(repo): scaffold monorepo and tooling` | Files: root config, `apps/*`, `packages/*`, `.github/workflows/ci.yml`, docs
 
-- [ ] 2. Design PostgreSQL schema, migrations, seeds, and shared contracts
+- [x] 2. Design PostgreSQL schema, migrations, seeds, and shared contracts
 
   **What to do**: Implement DB access using Prisma. Define schema for users, schools, school_domains, email_verification_codes, refresh_tokens, products, product_images, favorites, chats, messages, transactions, reviews, reports, notifications, device_tokens, admin_audit_logs. Seed five schools and subdomains from spec. Add shared Zod/TypeScript contracts in `packages/shared` matching API DTOs. Add migration and seed tests.
   **Must NOT do**: Do not add precise GPS/address fields. Do not model payment, escrow, checkout, refund, payout, or fees. Do not add multi-role RBAC beyond `USER`/`ADMIN`.
@@ -225,7 +225,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(db): add schema migrations seeds and contracts` | Files: `apps/api/prisma/*`, `packages/shared/*`, tests
 
-- [ ] 3. Implement NestJS auth, school email verification, token lifecycle, and guards
+- [x] 3. Implement NestJS auth, school email verification, token lifecycle, and guards
 
   **What to do**: Build `AuthModule`, `UsersModule`, `SchoolsModule`; implement email/password registration, password hashing with argon2id, 6-digit numeric email verification code stored hashed with 15-minute expiry, email sending adapter with dev console transport, login, refresh token rotation, refresh-token reuse detection that invalidates all sessions for that user, logout, JWT guards, verified-user guard, `ADMIN` guard, disabled-domain behavior, and OAuth placeholder interfaces with no user-facing Google/Apple route enabled.
   **Must NOT do**: Do not implement public Google/Apple login. Do not allow unverified users to create listings/chat/favorite/transact. Do not store plaintext passwords or verification codes.
@@ -265,7 +265,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(auth): add school email verification and guards` | Files: `apps/api/src/modules/auth/*`, `users/*`, `schools/*`, tests
 
-- [ ] 4. Implement R2-compatible upload service for product and chat images
+- [x] 4. Implement R2-compatible upload service for product and chat images
 
   **What to do**: Build `UploadModule` with S3-compatible R2 client, local test adapter, MIME/extension/size validation, image count enforcement, private write via server credentials, public read URLs through configured R2 public domain/CDN, object key naming, cleanup service for orphaned uploads, and API endpoints used by products/chat. Listing images max 10; chat image message max 1; allowed JPG/PNG/WEBP; max 5MB each.
   **Must NOT do**: Do not accept base64 image uploads. Do not allow SVG/GIF/PDF. Do not expose R2 credentials client-side.
@@ -305,7 +305,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(upload): add r2 image upload validation` | Files: `apps/api/src/modules/upload/*`, tests, env docs
 
-- [ ] 5. Implement products, categories, listing state machine, and PostgreSQL search
+- [x] 5. Implement products, categories, listing state machine, and PostgreSQL search
 
   **What to do**: Build `ProductsModule`, `CategoriesModule`, and `SearchModule`; implement product CRUD, categories from spec, statuses `active/reserved/sold/completed/delisted`, seller-only edits, admin takedown hooks, school-coordinate distance bands, keyword search with PostgreSQL full-text/trigram where available, filters (keyword/category/price/same/all school/distance), sorts (newest/cheapest/school-distance/seller-rating), and default exclusion of non-active/taken-down listings.
   **Must NOT do**: Do not add exact GPS/address. Do not introduce external search service. Do not expose delisted/sold/completed in default search.
@@ -344,7 +344,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(products): add listings categories and postgres search` | Files: `apps/api/src/modules/products/*`, `search/*`, tests
 
-- [ ] 6. Implement profiles, reputation summary, and favorites
+- [x] 6. Implement profiles, reputation summary, and favorites
 
   **What to do**: Build profile read/update, avatar integration through upload service, public seller profile with nickname/school/rating/trade count/join date/completion rate, favorite/unfavorite product and seller endpoints, idempotent favorite semantics, and search/listing profile joins. Rating can be computed from completed reviews and completion rate; if no reviews, show unrated state.
   **Must NOT do**: Do not expose email to public profiles. Do not let users favorite delisted/taken-down products. Do not implement AI recommendations.
@@ -383,7 +383,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(users): add profiles reputation and favorites` | Files: `apps/api/src/modules/users/*`, `favorites/*`, tests
 
-- [ ] 7. Implement realtime chat with text, image, quick replies, product cards, and access control
+- [x] 7. Implement realtime chat with text, image, quick replies, product cards, and access control
 
   **What to do**: Build `ChatModule` with REST chat bootstrap endpoints and Socket.IO gateway namespace `/chat`; create chats per buyer/seller/product; messages support `text`, `image`, `quick_reply`, `product_card`, `system`; enforce seller/buyer room access; persist sent/read status; support reconnect and JWT handshake auth; integrate Redis adapter when `REDIS_URL` configured; prevent blocked users from sending new messages while preserving old chat readability.
   **Must NOT do**: Do not implement typing indicators, reactions, message search, deletion, or background mobile websocket processing. Do not let arbitrary users join rooms.

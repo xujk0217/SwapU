@@ -4,8 +4,9 @@ import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
 import request from "supertest";
 import { JwtAuthGuard } from "../src/common/guards/jwt-auth.guard";
+import { ChatAuthGuard } from "../src/modules/chat/chat-auth.guard";
 import { VerifiedGuard } from "../src/common/guards/verified.guard";
-import { ChatsModule } from "../src/modules/chats/chats.module";
+import { ChatModule } from "../src/modules/chat/chat.module";
 import { ProductsModule } from "../src/modules/products/products.module";
 import { UploadModule } from "../src/modules/upload/upload.module";
 import { PrismaService } from "../src/prisma/prisma.service";
@@ -61,6 +62,9 @@ function createPrismaMock() {
     },
     message: {
       create: jest.fn(async ({ data }: { data: any }) => ({ id: "message-created", ...data }))
+    },
+    chat: {
+      findFirst: jest.fn(async () => ({ id: "chat-1", buyerId: "seller", sellerId: "other", product: { id: "product-1", title: "P", price: 1, images: [] } }))
     }
   };
 }
@@ -79,11 +83,13 @@ describe("Upload e2e", () => {
     process.env.UPLOAD_PUBLIC_BASE_URL = "http://localhost:3001/uploads";
     await rm(root, { recursive: true, force: true });
     prisma = createPrismaMock();
-    const moduleRef = await Test.createTestingModule({ imports: [UploadModule, ProductsModule, ChatsModule] })
+    const moduleRef = await Test.createTestingModule({ imports: [UploadModule, ProductsModule, ChatModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: (context: any) => ((context.switchToHttp().getRequest().user = { id: "seller", schoolId: "school-1", isVerified: true, isAdmin: false }), true) })
+      .overrideGuard(ChatAuthGuard)
+      .useValue({ canActivate: (context: any) => ((context.switchToHttp().getRequest().user = { id: "seller", schoolId: "school-1", isVerified: true, isAdmin: false, isBlocked: false }), true) })
       .overrideGuard(VerifiedGuard)
       .useValue({ canActivate: () => true })
       .compile();

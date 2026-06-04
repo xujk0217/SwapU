@@ -48,6 +48,7 @@ enum TransactionStatus {
   reserved
   sold
   completed
+  cancelled
 }
 
 enum ReportTargetType {

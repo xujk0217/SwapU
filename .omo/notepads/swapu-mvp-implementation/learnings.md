@@ -33,3 +33,18 @@
 - Product responses intentionally sanitize school data down to `id`/`name`; school coordinates are used only server-side for distance-band filtering and sorting.
 - Keyword search uses Prisma PostgreSQL-insensitive `contains` filters (ILIKE-style) over title/description, with category/price/school/distance filters and paginated newest/cheapest/distance/seller-rating-compatible sorting.
 - Categories are served from the Prisma enum set: textbooks, electronics, furniture, clothing, sports, tickets, dorm, other.
+
+## Task 6 realtime chat findings
+
+- Chat now lives under `apps/api/src/modules/chat` with REST bootstrap routes and a `/chat` Socket.IO gateway; legacy `modules/chats` is no longer imported by `AppModule`.
+- Chat auth intentionally uses a chat-specific JWT guard/gateway handshake that allows blocked users to authenticate for read-only access; send/start operations reject `isBlocked` users.
+- Room membership is checked through the persisted `Chat` buyer/seller tuple before REST reads, socket `join_room`, sends, and read receipts, preventing arbitrary room joins.
+- Message persistence uses the existing Prisma `Message` fields (`chatId`, `senderId`, `type`, `content`, `imageUrl`, `productSnapshot`, `status`); quick replies are limited to `還在嗎？`, `方便面交嗎？`, `可議價嗎？`, and product cards snapshot id/title/price/first image.
+- API boot installs a Socket.IO Redis adapter only when `REDIS_URL` is configured, keeping local/test startup independent of Redis.
+
+## Task 6 profile/reputation/favorites findings
+
+- `GET /auth/me` and `PATCH /auth/me` now route through `UsersService`, returning private profile fields only to the owner and requiring upload-backed avatar URLs.
+- `GET /users/:id` returns a sanitized public profile with school, join date, and reputation only; email/password/auth metadata are intentionally omitted.
+- Reputation is computed from received review average plus seller transactions: completed trade count and completion rate over completed + cancelled transactions.
+- Favorites are verified-user endpoints with idempotent create/delete semantics, product/seller list responses, and active-only product favorite enforcement so delisted/taken-down listings fail.
