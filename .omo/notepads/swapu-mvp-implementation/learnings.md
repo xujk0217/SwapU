@@ -48,3 +48,10 @@
 - `GET /users/:id` returns a sanitized public profile with school, join date, and reputation only; email/password/auth metadata are intentionally omitted.
 - Reputation is computed from received review average plus seller transactions: completed trade count and completion rate over completed + cancelled transactions.
 - Favorites are verified-user endpoints with idempotent create/delete semantics, product/seller list responses, and active-only product favorite enforcement so delisted/taken-down listings fail.
+
+## Task 8 transaction/review findings
+
+- Transaction completion now uses verified endpoints with stable 409 error `code`s for state-machine violations: product `active -> reserved -> sold -> completed`, `active/reserved -> delisted` through products, and reservation cancellation as transaction `cancelled` plus product back to `active`.
+- Reservation creates the persisted `Transaction` in `reserved`; seller sell updates the selected reserved transaction to `sold` and product to `sold`; buyer completion updates transaction to `completed` and product to `completed`.
+- Reviews are tied to completed transactions only, derive the reviewee from the other party, block non-parties/self-review/duplicates, and rely on the existing `@@unique([transactionId, reviewerId])` shape.
+- Public user reviews return received reviews plus the existing reputation computation: average received score, review count, seller completed trade count, and completion rate over completed + cancelled seller transactions.
