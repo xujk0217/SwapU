@@ -12,3 +12,10 @@
 - Initial schema and SQL migration use UUID primary keys, Prisma relations, cascade deletes for dependent auth/chat/listing rows, and explicit SQL check constraints for review score range and exactly-one favorite target.
 - The only persisted coordinates are `School.coordinate_lat` and `School.coordinate_lng`; public Zod DTOs are strict and reject extra GPS/address/payment-style fields.
 - Seed data is idempotent via `upsert` and covers five launch schools/domains: NTPU, NTU, NCKU, NCU, and NYCU with required subdomains.
+
+## Task 3 authentication findings
+
+- Auth is implemented without live PostgreSQL test dependency by overriding `PrismaService` in e2e tests with an in-memory mock.
+- School-domain matching accepts exact and subdomain email domains while rejecting unsupported or inactive domains during both registration and verification.
+- Verification codes and refresh tokens are never stored in plaintext: codes use argon2id and refresh tokens use SHA-256 hashes; refresh reuse revokes all user refresh sessions.
+- OAuth is intentionally limited to injectable Google/Apple strategy placeholders and exposes no public login routes.
