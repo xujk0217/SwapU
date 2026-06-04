@@ -26,3 +26,10 @@
 - Local dev/test storage defaults to `/tmp/swapu-uploads` and returns `http://localhost:3001/uploads/{key}` URLs; production can opt into an R2 S3-compatible adapter via server-only `R2_*` env vars.
 - Prisma has an `Upload` table for orphan tracking; product/chat creation marks successful upload keys used and deletes unused local objects on failed create/limit validation.
 - `ProductImage` count enforcement rejects the 11th listing image, and image chat messages reject anything other than exactly one uploaded image.
+
+## Task 5 products/search findings
+
+- Products now expose verified seller CRUD, image linking, status transitions, and admin takedown while public reads/search default to active listings only.
+- Product responses intentionally sanitize school data down to `id`/`name`; school coordinates are used only server-side for distance-band filtering and sorting.
+- Keyword search uses Prisma PostgreSQL-insensitive `contains` filters (ILIKE-style) over title/description, with category/price/school/distance filters and paginated newest/cheapest/distance/seller-rating-compatible sorting.
+- Categories are served from the Prisma enum set: textbooks, electronics, furniture, clothing, sports, tickets, dorm, other.

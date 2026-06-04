@@ -3,6 +3,8 @@ import { Test } from "@nestjs/testing";
 import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
 import request from "supertest";
+import { JwtAuthGuard } from "../src/common/guards/jwt-auth.guard";
+import { VerifiedGuard } from "../src/common/guards/verified.guard";
 import { ChatsModule } from "../src/modules/chats/chats.module";
 import { ProductsModule } from "../src/modules/products/products.module";
 import { UploadModule } from "../src/modules/upload/upload.module";
@@ -47,7 +49,8 @@ function createPrismaMock() {
       })
     },
     product: {
-      create: jest.fn(async ({ data }: { data: any }) => ({ id: "product-created", ...data, images: data.images.create }))
+      create: jest.fn(async ({ data }: { data: any }) => ({ id: "product-created", ...data, images: data.images.create })),
+      findUnique: jest.fn(async ({ where }: { where: { id: string } }) => (where.id === "product-full" ? { id: "product-full", userId: "seller", status: "active" } : null))
     },
     productImage: {
       count: jest.fn(async ({ where }: { where: { productId: string } }) => productImages.filter((image) => image.productId === where.productId).length),
@@ -76,7 +79,14 @@ describe("Upload e2e", () => {
     process.env.UPLOAD_PUBLIC_BASE_URL = "http://localhost:3001/uploads";
     await rm(root, { recursive: true, force: true });
     prisma = createPrismaMock();
-    const moduleRef = await Test.createTestingModule({ imports: [UploadModule, ProductsModule, ChatsModule] }).overrideProvider(PrismaService).useValue(prisma).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [UploadModule, ProductsModule, ChatsModule] })
+      .overrideProvider(PrismaService)
+      .useValue(prisma)
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: (context: any) => ((context.switchToHttp().getRequest().user = { id: "seller", schoolId: "school-1", isVerified: true, isAdmin: false }), true) })
+      .overrideGuard(VerifiedGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
   });
@@ -115,7 +125,7 @@ describe("Upload e2e", () => {
   it("cleans up stale orphan uploads", async () => {
     const uploaded = await request(app.getHttpServer()).post("/upload/image").attach("file", pngFile, { filename: "old.png", contentType: "image/png" }).expect(201);
     prisma.data.uploads[0].createdAt = new Date(Date.now() - 10_000);
-    await request(app.getHttpServer()).post("/upload/cleanup-orphans").send({ ttlMs: 1 }).expect(201).expect({ deleted: 1 });
+    await request(app.getHttpServer()).post("/upload/cleanup-orphans").send({ ttlMs: 1 }).expect(200).expect({ deleted: 1 });
     expect(prisma.data.uploads).toHaveLength(0);
     await expect(access(join(root, uploaded.body.key))).rejects.toThrow();
   });
