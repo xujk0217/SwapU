@@ -1,0 +1,11 @@
+{
+  "extends": "@swapu/config/tsconfig.base",
+  "compilerOptions": {
+    "composite": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["jest", "react"]
+  },
+  "include": ["app", "components", "expo-env.d.ts", "scripts"],
+  "references": [{ "path": "../../packages/shared" }]
+}

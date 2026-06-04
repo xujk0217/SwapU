@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "SwapU",
+    "slug": "swapu",
+    "scheme": "swapu",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
