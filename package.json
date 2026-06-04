@@ -14,7 +14,9 @@
     "test:e2e:api": "corepack pnpm --filter @swapu/api test:e2e",
     "test:e2e:web": "corepack pnpm --filter @swapu/web test:e2e",
     "test:e2e:mobile": "corepack pnpm --filter @swapu/mobile test:e2e",
-    "smoke:local": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "db:migrate": "corepack pnpm --filter @swapu/api db:migrate",
+    "db:seed": "corepack pnpm --filter @swapu/api db:seed",
+    "smoke:local": "node scripts/smoke-local.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {

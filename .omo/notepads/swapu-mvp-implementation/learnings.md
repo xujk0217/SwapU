@@ -69,3 +69,11 @@
 - Admin moderation lives under `/admin` using the existing `@Admin()` decorator and writes immutable `AdminAuditLog` rows for report resolution, user block toggles, product takedown/restore, and school-domain enable/disable.
 - Report auto-hide is intentionally disabled via `REPORT_AUTO_HIDE_ENABLED=false`; product moderation remains manual and does not hide after any report threshold.
 - Existing JWT guard blocked-user checks continue to stop product/favorite/transaction writes, while chat-specific auth keeps prior chat/message history readable and rejects new sends for blocked users.
+
+## Task 14 deployment/release findings
+
+- API production packaging uses a root `Dockerfile` with Node 20 multi-stage build, `pnpm deploy --prod`, and a runtime image containing only production `node_modules`, API `package.json`, and compiled `dist` output.
+- Deployment config is split by target: `apps/web/vercel.json` for Next.js/Vercel, `apps/mobile/eas.json` for development/preview internal builds and production builds, and root CI jobs for credential-free checks plus Docker image validation.
+- Root database commands now delegate to API Prisma commands: `pnpm db:migrate` runs `prisma migrate deploy`, and `pnpm db:seed` runs the existing idempotent seed script with local-safe defaults.
+- `GET /health` intentionally returns HTTP 200 with `{ status: "ok", db, redis }` booleans so deploy platforms can distinguish process liveness from PostgreSQL/Redis dependency readiness.
+- `.env.example` remains secret-free and documents local/staging/production separation; cloud credentials stay in Vercel/Railway-class API/EAS/R2 secret stores, never in CI-required checks.

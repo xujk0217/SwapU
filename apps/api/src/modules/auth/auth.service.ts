@@ -142,7 +142,8 @@ export class AuthService {
   }
 
   private safeUser<T extends object>(user: T): Omit<T, "passwordHash"> {
-    const { passwordHash: _passwordHash, ...safe } = user as T & { passwordHash?: string };
-    return safe;
+    const safe = { ...user } as T & { passwordHash?: string };
+    delete safe.passwordHash;
+    return safe as Omit<T, "passwordHash">;
   }
 }
