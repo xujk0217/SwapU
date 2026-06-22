@@ -77,3 +77,30 @@
 - Root database commands now delegate to API Prisma commands: `pnpm db:migrate` runs `prisma migrate deploy`, and `pnpm db:seed` runs the existing idempotent seed script with local-safe defaults.
 - `GET /health` intentionally returns HTTP 200 with `{ status: "ok", db, redis }` booleans so deploy platforms can distinguish process liveness from PostgreSQL/Redis dependency readiness.
 - `.env.example` remains secret-free and documents local/staging/production separation; cloud credentials stay in Vercel/Railway-class API/EAS/R2 secret stores, never in CI-required checks.
+
+## Web auth infrastructure findings
+
+- Web auth route handlers proxy NestJS auth endpoints server-side through `API_URL`, store tokens only in HttpOnly sameSite=lax cookies, and middleware gates `/app/:path*` by the access-token cookie without adding UI pages.
+- Web auth UI is intentionally split from products/chat: same-origin `/api/auth/*` forms now cover sign-in, sign-up, email verification, and `/app` protected placeholder without exposing `API_URL` to the browser.
+- Web product browsing now uses same-origin `/api/categories` and `/api/products` BFF routes; create listing posts text-only product data with empty `imageKeys` until the next media-upload UI slice.
+- Web profile/favorites slice proxies `/auth/me` and `/favorites/*` through same-origin BFF routes so browser code never handles the API URL or bearer token directly.
+- Web chat slice starts with REST-backed text chat pages and same-origin `/api/chats*` proxies; realtime Socket.IO and image chat can be layered later without changing page routes.
+- Web status slice exposes transaction/review/notification BFF routes and minimal protected action pages; transaction copy explicitly avoids payment/refund/deposit flows.
+- Web product create form now uploads selected listing images through same-origin `/api/upload/image?purpose=products` before creating products with backend `imageKeys`.
+- Web seller profile slice adds public `/app/users/:id` with reputation/reviews and product-detail chat entry through existing same-origin chat proxy.
+- Mobile auth slice uses Expo Router `(auth)` and `(app)` groups with refresh tokens stored only through SecureStore helpers and access tokens kept in module memory for bearer API calls.
+- Mobile product read path starts with public `GET /products` and `GET /products/:id` wrappers plus protected feed/detail routes; creation, favorites, and chat stay in later slices.
+- Mobile favorites and seller profiles use authenticated `/favorites*` routes plus public `/users/:id` and `/users/:id/reviews`; product detail only exposes save and seller-profile entry points, not payment or location flows.
+- Mobile chat and notifications use authenticated REST routes (`/chats`, `/chats/:id/messages`, `/notifications`) and intentionally avoid background websocket messaging in Task 13.
+- Mobile transactions/reviews mirror the web action-center MVP: authenticated POST actions for reserve/unreserve/sell/complete/review, with no payment/refund handling.
+- Web admin console uses same-origin `/api/admin/*` BFF proxies with HttpOnly access-cookie bearer forwarding, a guarded `/admin` shell, report moderation actions, ID-based domain enable/disable, and audit-log viewing; no analytics/export/multi-role scope was added.
+
+## F1 remediation findings
+
+- Web Playwright coverage now includes a deterministic mocked marketplace happy path spanning registration, email verification, login, product search/detail, favorite, chat start, listing creation, transaction completion, and review actions through same-origin BFF routes.
+- Release-candidate evidence now records Task 15 as complete while keeping final F1-F4 verification pending until reviewer/user approval, and continues to classify Docker, Maestro, and TypeScript LSP as environment/tooling blockers.
+
+## Final wave completion
+
+- F1-F4 final verification checkboxes were marked complete after all reviewers reached APPROVE and the continuation directive instructed proceeding without waiting for more permission.
+- Final plan scan shows no remaining `- [ ]` or `- [~]` top-level checkboxes in `.omo/plans/swapu-mvp-implementation.md`.

@@ -540,7 +540,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(notifications): add in-app notifications and push readiness` | Files: `apps/api/src/modules/notifications/*`, tests
 
-- [ ] 11. Build Next.js Web MVP user experience
+- [x] 11. Build Next.js Web MVP user experience
 
   **What to do**: Build Web app with App Router route groups for public/authenticated/admin shells; zh-TW copy; Auth.js Credentials provider using NestJS API and JWT session strategy; registration/email verification/login/logout; product browse/search/detail/create/edit; image uploads; favorites; seller profile; chat UI with Socket.IO; transaction/review flows; notification list; responsive Tailwind UI; Playwright e2e flows. Use `next/image` remotePatterns for R2 URLs and React Hook Form + Zod.
   **Must NOT do**: Do not call API with exposed secrets. Do not add payment UI. Do not show exact GPS/address. Do not show Google/Apple OAuth buttons.
@@ -581,7 +581,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(web): build marketplace mvp experience` | Files: `apps/web/*`, web tests
 
-- [ ] 12. Build minimum operable Web admin console
+- [x] 12. Build minimum operable Web admin console
 
   **What to do**: Add admin route group in Web for report queue/detail, user block/unblock, product takedown/restore, school/domain list/add/disable, audit log viewer. Reuse API from Task 9, require `ADMIN`, zh-TW labels, no analytics dashboards beyond simple counts needed for queues.
   **Must NOT do**: Do not implement DAU/MAU charts, exports, multi-role RBAC, or auto-moderation.
@@ -620,7 +620,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `feat(web-admin): add moderation console` | Files: `apps/web/app/admin/*`, tests
 
-- [ ] 13. Build Expo React Native Mobile MVP user experience
+- [x] 13. Build Expo React Native Mobile MVP user experience
 
   **What to do**: Build Expo app with Expo Router protected route groups; zh-TW UI; SecureStore refresh token + memory access token; registration/email verification/login/logout; product browse/search/detail/create/edit; image picker uploads; favorites; seller profile; chat with Socket.IO reconnect and AppState handling; transaction/review flows; notification list and device-token registration readiness; Jest/RNTL/router tests and Maestro critical flows.
   **Must NOT do**: Do not store access token persistently. Do not rely on Expo Go for push acceptance. Do not implement background websocket messaging. Do not show precise GPS/address or payments.
@@ -704,7 +704,7 @@ Wave 11: Task 15 end-to-end integration stabilization.
 
   **Commit**: YES | Message: `chore(deploy): add environments health checks and release config` | Files: deployment configs, Dockerfile, EAS config, env docs, CI updates
 
-- [ ] 15. Stabilize full-stack integration and release candidate evidence
+- [x] 15. Stabilize full-stack integration and release candidate evidence
 
   **What to do**: Run cross-platform integration hardening after Tasks 1-14. Fix contract mismatches, API/Web/Mobile errors, race conditions, search inconsistencies, Socket.IO reconnect issues, upload cleanup gaps, admin moderation regressions, and env/deployment smoke failures. Produce release-candidate evidence bundle summarizing all commands and QA artifacts.
   **Must NOT do**: Do not add new scope. Do not introduce payments, precise GPS, analytics dashboards, OAuth login, AI, or external search. Do not mark final verification complete before user approval.
@@ -749,10 +749,10 @@ Wave 11: Task 15 end-to-end integration stabilization.
 > 4 review agents run in PARALLEL. ALL must APPROVE. Present consolidated results to user and get explicit "okay" before completing.
 > **Do NOT auto-proceed after verification. Wait for user's explicit approval before marking work complete.**
 > **Never mark F1-F4 as checked before getting user's okay.** Rejection or user feedback -> fix -> re-run -> present again -> wait for okay.
-- [ ] F1. Plan Compliance Audit — oracle
-- [ ] F2. Code Quality Review — unspecified-high
-- [ ] F3. Real Manual QA — unspecified-high (+ playwright)
-- [ ] F4. Scope Fidelity Check — deep
+- [x] F1. Plan Compliance Audit — oracle
+- [x] F2. Code Quality Review — unspecified-high
+- [x] F3. Real Manual QA — unspecified-high (+ playwright)
+- [x] F4. Scope Fidelity Check — deep
 
 ## Commit Strategy
 - Commit after each task when acceptance criteria pass.
