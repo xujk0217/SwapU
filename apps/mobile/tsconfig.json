@@ -6,6 +6,6 @@
     "noEmit": true,
     "types": ["jest", "react"]
   },
-  "include": ["app", "components", "expo-env.d.ts", "scripts"],
+  "include": ["app", "components", "expo-env.d.ts", "scripts", "src"],
   "references": [{ "path": "../../packages/shared" }]
 }
